@@ -5,6 +5,7 @@ use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\AssetController;
+use App\Http\Controllers\AssetDocumentController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -39,6 +40,17 @@ Route::middleware('auth')->group(function () {
     
     // TAMBAHKAN RUTE ASET DI SINI
     Route::resource('assets', AssetController::class);
+    
+    // =======================================================
+    // TAMBAHKAN RUTE DOKUMEN (POIN 3)
+    // =======================================================
+    // Rute untuk upload (terkait ke Aset)
+    Route::post('assets/{asset}/documents', [AssetDocumentController::class, 'store'])
+            ->name('assets.documents.store');
+
+    // Rute untuk hapus (langsung ke Dokumen)
+    Route::delete('documents/{document}', [AssetDocumentController::class, 'destroy'])
+            ->name('documents.destroy');
 });
 
 //require __DIR__.'/auth.php';

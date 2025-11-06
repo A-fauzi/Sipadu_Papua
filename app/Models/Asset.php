@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo; // <-- 2. Import BelongsTo
 // 1. IMPORT INTERFACE & TRAIT
 use OwenIt\Auditing\Contracts\Auditable;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 
 class Asset extends Model implements Auditable
@@ -44,5 +45,13 @@ class Asset extends Model implements Auditable
     public function penanggungJawab(): BelongsTo
     {
         return $this->belongsTo(User::class, 'penanggung_jawab_id');
+    }
+    
+    /**
+     * Relasi: Aset ini memiliki banyak dokumen.
+     */
+    public function documents(): HasMany
+    {
+        return $this->hasMany(Document::class);
     }
 }
