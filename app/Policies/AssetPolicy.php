@@ -63,4 +63,15 @@ class AssetPolicy
         }
         return false;
     }
+
+    /**
+     * TAMBAHAN BARU:
+     * Siapa boleh VERIFIKASI? (Poin 4: Ubah status Lengkap/Perlu Koreksi)
+     */
+    public function verify(User $user, Asset $asset): bool
+    {
+        // Hanya Verifikator (dan Admin via 'before')
+        return $user->hasRole('Verifikator');
+    }
+
 }

@@ -10,6 +10,66 @@
             
             <x-session-status class="mb-4" :status="session('success')" />
             <x-validation-errors class="mb-4" :errors="$errors" />
+            
+            @can('verify', $asset)
+            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
+                <div class="p-6 text-gray-900 border-b border-gray-200">
+                    <h3 class="text-lg font-medium">Panel Verifikasi</h3>
+                    <p class="mt-1 text-sm text-gray-600">
+                        Ubah status kelengkapan data dan dokumen aset ini.
+                    </p>
+                    <form action="{{ route('assets.verify', $asset) }}" method="POST" class="mt-4 space-y-4">
+                        @csrf
+                        @method('PATCH')
+                        <div>
+                            <x-input-label for="status_verifikasi" value="Ubah Status Verifikasi" />
+                            <select id="status_verifikasi" name="status_verifikasi" class="block mt-1 w-full border-gray-300 rounded-md shadow-sm">
+                                <option value="Lengkap" @selected(old('status_verifikasi', $asset->status_verifikasi) == 'Lengkap')>Lengkap</option>
+                                <option value="Perlu Koreksi" @selected(old('status_verifikasi', $asset->status_verifikasi) == 'Perlu Koreksi')>Perlu Koreksi</option>
+                                <option value="Belum Lengkap" @selected(old('status_verifikasi', $asset->status_verifikasi) == 'Belum Lengkap')>Belum Lengkap</option>
+                            </select>
+                        </div>
+                        <div>
+                            <x-input-label for="catatan" value="Catatan (Wajib jika 'Perlu Koreksi')" />
+                            <textarea id="catatan" name="catatan" rows="3" class="block mt-1 w-full border-gray-300 rounded-md shadow-sm">{{ old('catatan') }}</textarea>
+                            <x-input-error :messages="$errors->get('catatan')" class="mt-2" />
+                        </div>
+                        <div class="flex justify-end">
+                            <x-primary-button>Simpan Status</x-primary-button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            @endcan
+
+            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
+                <div class="p-6 text-gray-900">
+                    <h3 class="text-lg font-medium">Riwayat Verifikasi</h3>
+                    <div class="mt-4 space-y-4">
+                        @forelse ($asset->verificationLogs as $log)
+                            <div class="p-3 border rounded-md">
+                                <p class="text-sm">
+                                    Status diubah dari 
+                                    <strong class="font-medium">{{ $log->status_sebelum }}</strong> 
+                                    menjadi 
+                                    <strong class="font-medium">{{ $log->status_sesudah }}</strong>
+                                </p>
+                                <p class="text-xs text-gray-500">
+                                    Oleh: {{ $log->user->name ?? 'Sistem' }} 
+                                    pada {{ $log->created_at->format('d M Y, H:i') }}
+                                </p>
+                                @if($log->catatan)
+                                    <p class="mt-2 text-sm text-gray-700 bg-yellow-50 p-2 rounded">
+                                        <strong>Catatan:</strong> {{ $log->catatan }}
+                                    </p>
+                                @endif
+                            </div>
+                        @empty
+                            <p class="text-sm text-gray-500">Belum ada riwayat verifikasi.</p>
+                        @endforelse
+                    </div>
+                </div>
+            </div>
 
             <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
                 <div class="p-6 text-gray-900">

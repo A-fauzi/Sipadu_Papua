@@ -7,6 +7,7 @@ use App\Models\User; // <-- TAMBAH
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule; // <-- TAMBAH
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests; // <-- TAMBAH
+use App\Models\VerificationLog;
 
 class AssetController extends Controller
 {
@@ -119,5 +120,39 @@ class AssetController extends Controller
         $asset->delete();
         return redirect()->route('assets.index')
                          ->with('success', 'Aset berhasil dihapus.');
+    }
+    
+    /**
+     * Method untuk memproses verifikasi aset (Poin 4.C)
+     */
+    public function verify(Request $request, Asset $asset)
+    {
+        // 1. Otorisasi (Poin 4.B)
+        // Hanya Verifikator/Admin yang boleh
+        $this->authorize('verify', $asset);
+
+        // 2. Validasi
+        $validated = $request->validate([
+            'status_verifikasi' => 'required|in:Lengkap,Perlu Koreksi',
+            'catatan' => 'nullable|string|required_if:status_verifikasi,Perlu Koreksi',
+        ]);
+
+        $statusSebelumnya = $asset->status_verifikasi;
+
+        // 3. Update status Aset
+        $asset->status_verifikasi = $validated['status_verifikasi'];
+        $asset->save();
+
+        // 4. Buat Log (Poin 4.A)
+        VerificationLog::create([
+            'asset_id' => $asset->id,
+            'user_id' => auth()->id(),
+            'status_sebelum' => $statusSebelumnya,
+            'status_sesudah' => $validated['status_verifikasi'],
+            'catatan' => $validated['catatan'],
+        ]);
+
+        // 5. Redirect kembali
+        return back()->with('success', 'Status aset berhasil diperbarui.');
     }
 }

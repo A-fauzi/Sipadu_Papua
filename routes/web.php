@@ -51,6 +51,12 @@ Route::middleware('auth')->group(function () {
     // Rute untuk hapus (langsung ke Dokumen)
     Route::delete('documents/{document}', [AssetDocumentController::class, 'destroy'])
             ->name('documents.destroy');
+            
+    // =======================================================
+    // TAMBAHKAN RUTE VERIFIKASI (POIN 4)
+    // =======================================================
+    Route::patch('assets/{asset}/verify', [AssetController::class, 'verify'])
+            ->name('assets.verify');
 });
 
 //require __DIR__.'/auth.php';

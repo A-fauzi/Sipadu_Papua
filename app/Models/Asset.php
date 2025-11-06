@@ -54,4 +54,12 @@ class Asset extends Model implements Auditable
     {
         return $this->hasMany(Document::class);
     }
+    
+    /**
+     * Relasi: Aset ini memiliki banyak riwayat verifikasi.
+     */
+    public function verificationLogs(): HasMany
+    {
+        return $this->hasMany(VerificationLog::class)->latest(); // Urutkan terbaru
+    }
 }
