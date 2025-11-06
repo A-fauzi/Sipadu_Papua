@@ -6,6 +6,8 @@ use Illuminate\Support\Facades\Gate; // <-- PASTIKAN INI ADA
 use Illuminate\Support\ServiceProvider;
 use App\Models\User; // <-- TAMBAHKAN INI
 use App\Policies\UserPolicy; // <-- TAMBAHKAN INI
+use App\Models\Asset; // <-- TAMBAHKAN
+use App\Policies\AssetPolicy; // <-- TAMBAHKAN
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -23,5 +25,6 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Gate::policy(User::class, UserPolicy::class);
+        Gate::policy(Asset::class, AssetPolicy::class);
     }
 }

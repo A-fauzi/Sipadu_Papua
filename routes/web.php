@@ -4,6 +4,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Http\Controllers\AssetController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -35,6 +36,9 @@ Route::middleware('auth')->group(function () {
     Route::resource('users', UserController::class)
             ->middleware('role:Admin');
     // =======================================================
+    
+    // TAMBAHKAN RUTE ASET DI SINI
+    Route::resource('assets', AssetController::class);
 });
 
 //require __DIR__.'/auth.php';

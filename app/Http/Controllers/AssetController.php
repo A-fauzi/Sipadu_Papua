@@ -1,0 +1,123 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Asset;
+use App\Models\User; // <-- TAMBAH
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule; // <-- TAMBAH
+use Illuminate\Foundation\Auth\Access\AuthorizesRequests; // <-- TAMBAH
+
+class AssetController extends Controller
+{
+    use AuthorizesRequests; // <-- TAMBAH
+
+    // Terapkan Policy ke semua method
+    public function __construct()
+    {
+        $this->authorizeResource(Asset::class, 'asset');
+    }
+
+    /**
+     * Tampilkan daftar aset.
+     */
+    public function index()
+    {
+        // Tampilkan 10 aset per halaman, urut terbaru
+        $assets = Asset::latest()->paginate(10);
+        return view('assets.index', compact('assets'));
+    }
+
+    /**
+     * Tampilkan form tambah aset. (Poin 2.◻️)
+     */
+    public function create()
+    {
+        // Ambil user untuk dropdown Penanggung Jawab
+        $users = User::orderBy('name')->get();
+        return view('assets.create', compact('users'));
+    }
+
+    /**
+     * Simpan aset baru. (Poin 2.◻️)
+     */
+    public function store(Request $request)
+    {
+        // Validasi ketat
+        $validated = $request->validate([
+            'nama_barang' => 'required|string|max:255',
+            'kode_barang' => 'required|string|max:100|unique:assets,kode_barang',
+            'kategori_aset' => 'required|string|max:100',
+            'lokasi' => 'required|string',
+            'nilai_perolehan' => 'required|numeric|min:0',
+            'tahun_pengadaan' => 'required|integer|min:1900|max:'.date('Y'),
+            'kondisi' => 'required|in:Baik,Rusak Ringan,Rusak Berat',
+            'status_penggunaan' => 'required|in:Digunakan,Tidak Digunakan,Dipinjamkan',
+            'penanggung_jawab_id' => 'nullable|uuid|exists:users,id',
+        ]);
+
+        // Auto-inject ID Operator yang sedang login
+        $validated['created_by_id'] = auth()->id();
+        
+        $asset = Asset::create($validated);
+
+        // Arahkan ke halaman detail (show) agar bisa langsung upload dokumen
+        return redirect()->route('assets.show', $asset)
+                         ->with('success', 'Aset baru berhasil ditambahkan. Silakan unggah dokumen.');
+    }
+
+    /**
+     * Tampilkan detail aset.
+     */
+    public function show(Asset $asset)
+    {
+        // Kita akan lengkapi ini nanti di Poin 3 (Upload Dokumen)
+        return view('assets.show', compact('asset'));
+    }
+
+    /**
+     * Tampilkan form edit aset. (Poin 2.◻️)
+     */
+    public function edit(Asset $asset)
+    {
+        // Ambil user untuk dropdown Penanggung Jawab
+        $users = User::orderBy('name')->get();
+        return view('assets.edit', compact('asset', 'users'));
+    }
+
+    /**
+     * Simpan perubahan aset. (Poin 2.◻️)
+     */
+    public function update(Request $request, Asset $asset)
+    {
+        $validated = $request->validate([
+            'nama_barang' => 'required|string|max:255',
+            'kode_barang' => [
+                'required', 'string', 'max:100',
+                Rule::unique('assets')->ignore($asset->id), // Unik, kecuali diri sendiri
+            ],
+            'kategori_aset' => 'required|string|max:100',
+            'lokasi' => 'required|string',
+            'nilai_perolehan' => 'required|numeric|min:0',
+            'tahun_pengadaan' => 'required|integer|min:1900|max:'.date('Y'),
+            'kondisi' => 'required|in:Baik,Rusak Ringan,Rusak Berat',
+            'status_penggunaan' => 'required|in:Digunakan,Tidak Digunakan,Dipinjamkan',
+            'penanggung_jawab_id' => 'nullable|uuid|exists:users,id',
+        ]);
+
+        $asset->update($validated);
+
+        return redirect()->route('assets.show', $asset)
+                         ->with('success', 'Data aset berhasil diperbarui.');
+    }
+
+    /**
+     * Hapus aset.
+     */
+    public function destroy(Asset $asset)
+    {
+        $asset->delete();
+        return redirect()->route('assets.index')
+                         ->with('success', 'Aset berhasil dihapus.');
+    }
+}

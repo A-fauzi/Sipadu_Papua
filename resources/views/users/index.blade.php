@@ -1,17 +1,17 @@
 <x-app-layout>
     <x-slot name="header">
-        <div class="flex flex-col gap-2 sm:flex-row sm:justify-between sm:items-center">
+        <div class="flex flex-col gap-3 sm:flex-row sm:justify-between sm:items-center">
             <div>
-                <h2 class="text-2xl font-semibold text-gray-900">
+                <h2 class="text-2xl font-semibold text-gray-800">
                     {{ __('Manajemen User') }}
                 </h2>
-                <p class="mt-1 text-sm text-gray-600">
+                <p class="mt-1.5 text-base text-gray-500">
                     Kelola pengguna dan hak akses sistem
                 </p>
             </div>
             <div class="flex items-center gap-3">
-                <x-primary-button-link href="{{ route('users.create') }}" class="inline-flex items-center">
-                    <svg class="w-4 h-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <x-primary-button-link href="{{ route('users.create') }}" class="inline-flex items-center px-5 py-2.5 text-base">
+                    <svg class="w-5 h-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
                     </svg>
                     <span class="sm:hidden">Tambah</span>
@@ -31,15 +31,15 @@
             </div>
 
             <!-- Main Content Card -->
-            <div class="bg-white shadow-sm sm:rounded-lg border border-gray-200">
+            <div class="bg-white shadow-sm sm:rounded-2xl border border-gray-200">
                 
                 <!-- Card Header with Stats (Optional) -->
-                <div class="px-4 py-4 sm:px-6 border-b border-gray-200 bg-gray-50">
+                <div class="px-5 py-5 sm:px-7 sm:py-6 border-b border-gray-100">
                     <div class="flex items-center justify-between">
                         <div>
-                            <h3 class="text-sm font-medium text-gray-700">
-                                Total User: <span class="text-gray-900 font-semibold">{{ $users->total() }}</span>
-                            </h3>
+                            <p class="text-base text-gray-600">
+                                Total User: <span class="text-gray-800 font-semibold text-lg">{{ $users->total() }}</span>
+                            </p>
                         </div>
                         <!-- Search/Filter bisa ditambahkan di sini -->
                     </div>

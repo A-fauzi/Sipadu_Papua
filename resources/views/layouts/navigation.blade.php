@@ -22,6 +22,14 @@
                         </x-nav-link>
                     @endrole
                     
+                    @if(auth()->user()->hasRole(['Admin', 'Operator', 'Verifikator']))
+                        <x-nav-link :href="route('assets.index')" :active="request()->routeIs('assets.*')">
+                            {{ __('Aset') }}
+                        </x-nav-link>
+                    @endif
+
+
+                    
                 </div>
             </div>
 
@@ -83,6 +91,14 @@
                     {{ __('Manajemen User') }}
                 </x-responsive-nav-link>
             @endrole
+            
+            @if(auth()->user()->hasRole(['Admin', 'Operator', 'Verifikator']))
+                <x-responsive-nav-link :href="route('assets.index')" :active="request()->routeIs('assets.*')">
+                    {{ __('Aset') }}
+                </x-responsive-nav-link>
+            @endif
+
+
         </div>
 
         <!-- Responsive Settings Options -->
