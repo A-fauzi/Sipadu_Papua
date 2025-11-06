@@ -22,10 +22,27 @@ class AssetController extends Controller
     /**
      * Tampilkan daftar aset.
      */
-    public function index()
+    public function index(Request $request) // <-- 1. Tambahkan Request $request
     {
-        // Tampilkan 10 aset per halaman, urut terbaru
-        $assets = Asset::latest()->paginate(10);
+        // Ambil kata kunci pencarian dari URL (?search=...)
+        $search = $request->input('search');
+
+        // Mulai query
+        $query = Asset::query();
+
+        // 2. Terapkan filter pencarian jika ada
+        if ($search) {
+            $query->where(function($q) use ($search) {
+                $q->where('nama_barang', 'like', '%' . $search . '%')
+                  ->orWhere('kode_barang', 'like', '%' . $search . '%');
+            });
+        }
+        
+        // 3. Tambahkan relasi dan paginasi
+        //    (Urutkan terbaru dan tampilkan 10 per halaman)
+        $assets = $query->latest()->paginate(10);
+
+        // 4. Kirim data ke view
         return view('assets.index', compact('assets'));
     }
 

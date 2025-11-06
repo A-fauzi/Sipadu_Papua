@@ -18,6 +18,29 @@
             
             <x-session-status class="mb-4" />
             <x-validation-errors class="mb-4" :errors="$errors" />
+            
+            <div x-data="{ formAction: '' }" class="py-12">
+    <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
+        
+        <x-session-status class="mb-4" />
+        <x-validation-errors class="mb-4" :errors="$errors" />
+
+        <div class="mb-4 p-4 bg-white shadow-sm sm:rounded-lg">
+            <form action="{{ route('assets.index') }}" method="GET">
+                <div class="flex items-center">
+                    <x-text-input 
+                        type="text" 
+                        name="search" 
+                        class="block w-full" 
+                        placeholder="Cari berdasarkan Nama Aset atau Kode Barang..." 
+                        value="{{ request('search') }}" 
+                    />
+                    <x-primary-button class="ms-3">
+                        Cari
+                    </x-primary-button>
+                </div>
+            </form>
+        </div>
 
             <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
                 <div class="p-6 text-gray-900">
@@ -84,8 +107,9 @@
                     </div>
 
                     <div class="mt-4">
-                        {{ $assets->links() }}
+                        {{ $assets->appends(request()->query())->links() }}
                     </div>
+
                 </div>
             </div>
         </div>
