@@ -73,7 +73,19 @@ class AssetController extends Controller
     public function show(Asset $asset)
     {
         // Kita akan lengkapi ini nanti di Poin 3 (Upload Dokumen)
-        return view('assets.show', compact('asset'));
+        // Edit baris ini:
+        $asset->load(
+            'createdBy', 
+            'penanggungJawab', 
+            'documents.uploadedBy', 
+            'verificationLogs.user',
+            'audits.user' // <-- TAMBAHKAN INI
+        );
+        
+        $usersMap = User::pluck('name', 'id');
+
+        // Kirim $asset DAN $usersMap ke view
+        return view('assets.show', compact('asset', 'usersMap'));
     }
 
     /**
